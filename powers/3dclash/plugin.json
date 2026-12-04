@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "3dclash",
+  "version": "0.1.0",
+  "description": "Find clashes in IFC and STEP models and fix them with edits that geometry proves before you see them",
+  "author": {
+    "name": "3DClash",
+    "url": "https://github.com/priyanshusharmapc/3D-Clash"
+  },
+  "keywords": ["clash", "clash detection", "ifc", "bim", "step", "coordination", "clearance", "3d model", "mep", "duct", "beam"],
+  "homepage": "https://github.com/priyanshusharmapc/3D-Clash",
+  "repository": "https://github.com/priyanshusharmapc/3D-Clash",
+  "license": "MIT"
+}

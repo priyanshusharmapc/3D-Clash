@@ -1,0 +1,18 @@
+{
+  "name": "building",
+  "format": "IFC",
+  "models": [
+    "samples/Northbank-Structure.ifc",
+    "samples/Northbank-Architecture.ifc",
+    "samples/Northbank-MEP.ifc",
+    "samples/Northbank-Grids.ifc",
+    "samples/Northbank-Site.ifc"
+  ],
+  "revision_models": ["samples/Northbank-MEP-Rev04.ifc"],
+  "rules": {
+    "fixed": ["structure", "architecture"],
+    "movable": ["duct", "pipe", "cable tray"],
+    "note": "Structure stays. Services move. Required gaps are set by the server's requirements (docs/requirements.md)."
+  },
+  "demo": "Open the Northbank models and fix a service that clashes with a beam. Use the 3dclash power in Kiro."
+}

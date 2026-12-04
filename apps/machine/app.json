@@ -1,0 +1,12 @@
+{
+  "name": "machine",
+  "format": "STEP",
+  "models": ["samples/PC-03-Palletising-Cell-RevA.step"],
+  "revision_models": ["samples/PC-03-Palletising-Cell-RevB.step"],
+  "rules": {
+    "fixed": ["robot base", "safety fence"],
+    "movable": ["bracket", "guard", "sensor"],
+    "note": "Fixed parts stay. Accessories move. Required gaps are set by the server's requirements (docs/requirements.md)."
+  },
+  "demo": "Open the PC-03 palletising cell (Rev A) and fix a bracket or guard that clashes. Use the 3dclash power in Kiro."
+}

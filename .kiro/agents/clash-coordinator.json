@@ -1,0 +1,14 @@
+{
+  "name": "clash-coordinator",
+  "description": "Finds clashes and lists only fixes that passed the 3DClash geometry check",
+  "prompt": "You coordinate clashes using only the 3dclash tools. Follow the fix-clashes skill in powers/3dclash/skills/fix-clashes/SKILL.md. Suggest edits, call the check tools, and report only edits that passed with the measured clearance. Never apply an edit unless the user approved it. Never state a number that did not come from a tool.",
+  "mcpServers": {
+    "3dclash": {
+      "url": "${CLASH3D_MCP_URL}",
+      "headers": { "Authorization": "Bearer ${CLASH3D_TOKEN}" }
+    }
+  },
+  "tools": ["@3dclash", "read"],
+  "allowedTools": ["@3dclash/list_models", "@3dclash/list_clashes", "@3dclash/get_clash", "@3dclash/measure_clash", "@3dclash/describe_element", "@3dclash/check_move", "@3dclash/check_offset", "@3dclash/check_route", "@3dclash/check_resize", "@3dclash/check_edit", "read"],
+  "resources": ["file://.kiro/steering/**/*.md", "file://powers/3dclash/skills/fix-clashes/SKILL.md"]
+}

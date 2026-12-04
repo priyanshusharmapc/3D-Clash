@@ -12,9 +12,12 @@ On a building or a machine, separate teams design separate parts. When the desig
 
 The full project plan is in [docs/PLAN.md](docs/PLAN.md). The application code was carried over from an earlier project; see [Licence](#licence).
 
+## Use it from Kiro
+
+3DClash ships as a Kiro Power in [`powers/3dclash`](powers/3dclash/dev.kiro/POWER.md). In Kiro, choose **Import power from GitHub** and enter `https://github.com/priyanshusharmapc/3D-Clash/tree/main/powers/3dclash`. Then open 3DClash, choose **Connect an agent**, and set `CLASH3D_MCP_URL` (`http://127.0.0.1:8000/mcp`) and `CLASH3D_TOKEN` in the environment Kiro runs in. Kiro suggests the edits and the server proves each one. Kiro's own setup (steering, spec, agents, hooks) is in [`.kiro/`](.kiro/).
 ## Layout
 
-The code in the repository today is the carried-over application (`web/`, `server/`, `deploy/`, `samples/`, `docs/`, `evals/`, `spikes/`, `assets/brand/3dclash/`). The folders planned in [docs/PLAN.md](docs/PLAN.md) are in place as empty placeholders for the next phase.
+The code in the repository today is the carried-over application (`web/`, `server/`, `deploy/`, `samples/`, `docs/`, `evals/`, `spikes/`, `assets/brand/3dclash/`). The Kiro Power, `.kiro/` setup and thin app configs for building and machine are in place. `template/` is a map of where the core lives today; moving it is future work.
 
 | Folder | Contents |
 |---|---|
@@ -299,6 +302,6 @@ See [spikes/README.md](spikes/README.md).
 
 ## Licence
 
-This repository does not include a licence file. The application code was carried over from an earlier project. Dependencies keep their own licences: IfcOpenShell (LGPL-3.0), web-ifc (MPL-2.0), three.js (MIT), React (MIT).
+The project is released under the [MIT Licence](LICENSE). The application code was carried over from an earlier project. Dependencies keep their own licences: IfcOpenShell (LGPL-3.0), web-ifc (MPL-2.0), three.js (MIT), React (MIT).
 
 The eight bundled synthetic demo models in `samples/` are described, with their provenance, in [samples/README.md](samples/README.md).
