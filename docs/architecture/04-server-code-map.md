@@ -696,7 +696,7 @@ lines, fix policies). Deeper design: [docs/requirements.md](../requirements.md);
 environment's default. Imports nothing at load; lazily `owner.py`.
 
 - **Main symbols:** `Settings`, `current`, `update`, `defaults`, `effort_for`, `built_views`, `escalation`,
-  `open_weights`, `reset_cache`, `EFFORTS`, `ESCALATION`, `DICT_NAME` (`sightline-settings`), `KEY`.
+  `open_weights`, `reset_cache`, `EFFORTS`, `ESCALATION`, `DICT_NAME` (`3dclash-settings`), `KEY`.
 - **Imported by:** `app.py`, `chat.py`, `mcp_server.py`, `meta_client.py` (lazily), `service.py`.
 - **Rules:** precedence is the owner's own choice, then everyone's, then the environment; a store that cannot be read
   or written is logged and the value in memory is used, never a failed request.

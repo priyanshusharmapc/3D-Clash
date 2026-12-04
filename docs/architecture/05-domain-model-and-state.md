@@ -604,7 +604,7 @@ Paths under "temp" are in the system temporary folder (`tempfile.gettempdir()`).
 
 ### Modal Dict
 
-When `MODAL_TASK_ID` is set, `settings.py` keeps the settings for everyone in the Modal Dict `sightline-settings`
+When `MODAL_TASK_ID` is set, `settings.py` keeps the settings for everyone in the Modal Dict `3dclash-settings`
 under the key `settings`. It is the only server state that survives a restart or a redeploy.
 
 ### The browser

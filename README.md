@@ -24,7 +24,7 @@ On a building or a machine, separate teams design separate parts. When the desig
 | Web app, server, geometry checks, fixes, reports, MCP | Working. See [Run locally](#run-locally) |
 | `template/` reusable core | Planned. Folder is empty |
 | `apps/building/` and `apps/machine/` | Planned. Folders are empty |
-| `powers/3dclash/` Kiro Power | Planned. Folder is empty |
+| `powers/3dclash/` Kiro Power | Written, not yet tested in Kiro. See [Kiro Power](#kiro-power) |
 
 The full plan is in [docs/PLAN.md](docs/PLAN.md).
 
@@ -40,7 +40,8 @@ The full plan is in [docs/PLAN.md](docs/PLAN.md).
 | `evals/` | Real-model evaluation harness, separate from the unit tests |
 | `spikes/` | Early feasibility experiments ([notes](spikes/README.md)) |
 | `assets/brand/3dclash/` | Identity and motion kit ([notes](assets/brand/3dclash/README.md)) |
-| `template/`, `apps/`, `powers/` | Planned folders, see [Project status](#project-status) |
+| `powers/3dclash/` | Kiro Power: skills and MCP config for fixing clashes from Kiro chat |
+| `template/`, `apps/` | Planned folders, see [Project status](#project-status) |
 | `.kiro/` | Kiro specs, steering, hooks, agents and settings |
 
 ## Run locally
@@ -142,17 +143,26 @@ uv run --directory server --locked python -m clash3d.fixtures ../samples/fixture
 
 ### Enable AI features
 
-Edit the root `.env` and set `META_API_KEY` to a key with access to the models named in `META_MODEL`. The template already sets the API URL, model and reasoning effort. Write values without quotes or inline comments, keep `.env` out of git, and restart the Python server after changes. Existing process environment variables override `.env`.
+3DClash talks to any host with an OpenAI-style `/chat/completions` endpoint. The default is [OpenRouter](https://openrouter.ai) with the free `nvidia/nemotron-3.5-super-vl:free` model, which accepts images and tool calls. Create a key at <https://openrouter.ai/keys>, then edit the root `.env`:
+
+```text
+META_API_BASE_URL=https://openrouter.ai/api/v1
+META_API_KEY=<your key>
+META_MODEL=nvidia/nemotron-3.5-super-vl:free
+META_ESCALATION_MODEL=google/gemma-4-31b-it:free
+```
+
+The `META_` prefix is historical. These are generic settings, and any other OpenAI-compatible host works the same way. The model must accept images and tool calls, because proposals send pictures of each clash. Write values without quotes or inline comments, keep `.env` out of git, and restart the Python server after changes. Existing process environment variables override `.env`.
 
 | Feature | Credentials |
 |---|---|
 | IFC viewing, clash detection, measuring, manual move checks | None |
 | Proposals, chat, AI triage and titles, coordinated plans, report text | `META_API_KEY` |
 | STEP conversion | None for geometry. AI part classification needs a model key. Without it, parts use generic IFC classes |
-| Optional open-weights triage, titles and STEP classification | `TRIAGE_API_KEY` (or `BASETEN_API_KEY`) and `CLASH3D_OPEN_WEIGHTS=1`. Proposals still need the Meta key |
+| Optional separate triage model | `TRIAGE_API_KEY` plus `CLASH3D_OPEN_WEIGHTS=1` |
+| Voice input and Show it built | Not available. They use Meta-only endpoints |
 
-Live AI calls need provider access and may cost money. Local proposal and chat caps are off unless you configure them. All settings are listed in the [configuration reference](docs/architecture/15-requirements-settings-and-config.md).
-
+Free models have rate limits and can change or disappear without notice. If requests start failing, pick another model from <https://openrouter.ai/models?max_price=0> that supports images and tool calls. All settings are listed in the [configuration reference](docs/architecture/15-requirements-settings-and-config.md).
 ### PDF system libraries
 
 Install these before generating PDF reports or running the full server tests. Python packages alone do not install Pango. See [WeasyPrint's installation guide](https://doc.courtbouillon.org/weasyprint/stable/first_steps.html#installation).
@@ -213,30 +223,56 @@ The unit tests use synthetic models and scripted AI responses, so they need no A
 
 ## Deploy the public demo (Modal)
 
-Optional. Local development needs no Modal account. One container serves the built web app and the API from the same origin ([`deploy/modal_app.py`](deploy/modal_app.py)). For Modal CLI setup and the STEP conversion cache, see the [deployment guide](docs/architecture/17-deployment-and-operations.md).
+Optional. Local development needs no Modal account. One container serves the built web app and the API from the same origin ([`deploy/modal_app.py`](deploy/modal_app.py)). The model settings (OpenRouter, Nemotron 3.5 Super VL, Gemma 4 for second tries) are set in that file.
 
-```bash
-cd web && npm ci && npm run build && cd ..
-modal secret create sightline-meta META_API_KEY="$META_API_KEY" TRIAGE_API_KEY="$BASETEN_API_KEY" --force
-modal deploy deploy/modal_app.py
-```
+1. Create a [Modal](https://modal.com) account, install the CLI (`uv tool install modal`) and run `modal setup`.
+2. Build the web app and create the secret. Generate the owner token with `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
 
-The deployment runs a single container on purpose, because open models and edits live in server memory. The container stays warm (`min_containers=1`, about $3 a day at Modal's list prices). Set it to 0 to stop after 20 idle minutes, at the cost of a cold start for the next visitor. Proposals are capped per visitor and per day (`CLASH3D_PROPOSE_PER_HOUR`, `CLASH3D_PROPOSE_PER_DAY` in `server/clash3d/limits.py`) because each one is a paid model call. **Check this move** is not limited.
+   ```bash
+   cd web && npm ci && npm run build && cd ..
+   modal secret create 3dclash-ai META_API_KEY="<openrouter key>" CLASH3D_OWNER_TOKEN="<owner token>" --force
+   ```
+
+3. Deploy:
+
+   ```bash
+   modal deploy deploy/modal_app.py
+   ```
+
+4. Open the `*.modal.run` address Modal prints. Check `/api/samples` on it, then open a demo and run a check.
+
+Also set `CLASH3D_PUBLIC_URL` to that address in your shell before the next deploy, so MCP clients show it. For the STEP conversion cache and Modal CLI details, see the [deployment guide](docs/architecture/17-deployment-and-operations.md).
+
+The deployment runs a single container on purpose, because open models and edits live in server memory. The container stays warm (`min_containers=1`, about $3 a day at Modal's list prices). Set it to 0 to stop after 20 idle minutes, at the cost of a cold start for the next visitor. Proposals are capped per visitor and per day (`CLASH3D_PROPOSE_PER_HOUR`, `CLASH3D_PROPOSE_PER_DAY` in `deploy/modal_app.py`) to stay within the free model's rate limit. **Check this move** is not limited.
 
 ### Owner settings
 
-Set `CLASH3D_OWNER_TOKEN` (24 or more characters, stored in the `sightline-meta` Modal secret, never in git) and open the site with `#owner` to unlock the gear in the header. It has two scopes:
+Set `CLASH3D_OWNER_TOKEN` (24 or more characters, stored in the `3dclash-ai` Modal secret, never in git) and open the site with `#owner` to unlock the gear in the header. It has two scopes:
 
-- **For me:** reasoning effort, the open-weights model on or off, second tries, Show it built, and skipping the demo caps. Applies to your own requests and is kept in that browser.
-- **For everyone:** the same model settings for every visitor, stored in the `sightline-settings` Modal Dict (or a local JSON file) so they survive restarts.
+- **For me:** reasoning effort, the separate triage model on or off, second tries, and skipping the demo caps. Applies to your own requests and is kept in that browser.
+- **For everyone:** the same model settings for every visitor, stored in the `3dclash-settings` Modal Dict (or a local JSON file) so they survive restarts.
 
-Your own settings win over the shared ones, and the shared ones win over the environment. The open-weights model is off by default (`CLASH3D_OPEN_WEIGHTS=0`). When it is off, titles and triage use the main model.
+Your own settings win over the shared ones, and the shared ones win over the environment.
 
+## Kiro Power
+
+[`powers/3dclash/`](powers/3dclash/) packages 3DClash as a [Kiro Power](https://kiro.dev/docs/powers/create/). It adds an MCP connection to a running 3DClash server and two skills: `fix-clashes` (detect, check edits, apply, report, export) and `deploy-to-modal`. With the power, Kiro's own model proposes the edits and 3DClash's geometry check proves them, so the proposing runs on your Kiro plan and the check tools need no model key on the server. The server's own AI (the propose_fixes tool, triage, titles) still uses the OpenRouter key if one is set.
+
+Install: in Kiro, open the Powers panel, choose **Add Custom Power**, then **Import power from GitHub**, and enter `https://github.com/priyanshusharmapc/3D-Clash`. If Kiro does not find the power at the repository root, clone the repository and use **Import power from a folder** on `powers/3dclash`.
+
+Connect: set these before starting Kiro.
+
+```text
+CLASH3D_MCP_URL=https://<your-app>.modal.run/mcp     # or http://127.0.0.1:8000/mcp locally
+CLASH3D_MCP_TOKEN=<token from "Connect an agent" in the web app>
+```
+
+The token is tied to the models you have open in the web app and expires 12 hours after its last use.
 ## Documentation
 
 - [docs/architecture/](docs/architecture/README.md) covers the product, architecture, flows, server and web code, geometry, fixes, AI prompts, API and MCP, files in and out, configuration, security, deployment, tests, demo data and decisions.
 - Feature designs are in [docs/](docs/): detection, edits, requirements, MCP, STEP import, uploads and more.
-- [docs/PLAN.md](docs/PLAN.md) describes the plan for the reusable template, the two apps and the Kiro integrations.
+- [docs/PLAN.md](docs/PLAN.md) describes the plan for the reusable template, the two apps and the Kiro integrations. Its AWS Bedrock sections are superseded by the OpenRouter setup above.
 - [docs/brand-assets.md](docs/brand-assets.md) describes the brand kit.
 
 ## Licence

@@ -224,8 +224,8 @@ Each was checked at HEAD.
 |---|---|---|
 | `clash3d` | The Python package (`server/clash3d`, project `clash3d-server`); `python -m clash3d.mcp_server`, `clash3d.app:app` | `server/pyproject.toml`, `deploy/modal_app.py` |
 | `CLASH3D_*` | Every 3DClash environment variable (about 50 at HEAD) | `server/clash3d/*.py`, `deploy/modal_app.py` ([15](15-requirements-settings-and-config.md)) |
-| `sightline-meta` | The Modal secret holding the API keys and the owner token | `deploy/modal_app.py` |
-| `sightline-settings` | The Modal Dict holding the settings for everyone | `settings.DICT_NAME` |
+| `3dclash-ai` | The Modal secret holding the API keys and the owner token | `deploy/modal_app.py` |
+| `3dclash-settings` | The Modal Dict holding the settings for everyone | `settings.DICT_NAME` |
 | `server/.clash3d-settings.json` | The local settings file (gitignored; `CLASH3D_SETTINGS_FILE`) | `settings.py` |
 | `X-Clash3D-Settings` | The owner's per-request settings header | `owner.HEADER`, `api.ts` |
 | `X-Clash3D-Requirements` | The header carrying the page's requirements id (not in CLAUDE.md's list, kept the same way) | `requirements.py`, `app.py`, `api.ts` |

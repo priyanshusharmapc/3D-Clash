@@ -27,8 +27,8 @@ flowchart LR
   subgraph cloud["Modal"]
     image["Image: debian_slim Python 3.13, apt packages, uv_sync, env caps"]
     fn["Function web: asgi_app, one warm container, 64 inputs, 2 CPU, 4 GB"]
-    secret["Secret sightline-meta"]
-    store["Dict sightline-settings"]
+    secret["Secret 3dclash-ai"]
+    store["Dict 3dclash-settings"]
     edge["Edge: dodzikojo--3dclash-web.us-east.modal.run"]
   end
   browser["Browsers"]
@@ -98,7 +98,7 @@ change live from the owner menu instead.
 
 ### The secret
 
-`secrets=[modal.Secret.from_name("sightline-meta")]` puts the secret's keys into the container's environment. By name
+`secrets=[modal.Secret.from_name("3dclash-ai")]` puts the secret's keys into the container's environment. By name
 only (values never go in git, chat, logs or tool output):
 
 | Key | For |
@@ -107,12 +107,12 @@ only (values never go in git, chat, logs or tool output):
 | `TRIAGE_API_KEY` | Muse Spark Open on Baseten (the command below fills it from `BASETEN_API_KEY`) |
 | `CLASH3D_OWNER_TOKEN` | the owner's unlock (at least 24 characters; [16](16-security-caps-and-cost.md)) |
 
-The Modal internal names (`sightline-meta`, `sightline-settings`) keep 3DClash's earlier name on purpose: renaming them
+The Modal internal names (`3dclash-ai`, `3dclash-settings`) keep 3DClash's earlier name on purpose: renaming them
 would break the deployed configuration ([21](21-glossary-and-naming.md)).
 
 ### The Dict
 
-`settings._modal_dict()` opens `modal.Dict.from_name("sightline-settings", create_if_missing=True)` whenever
+`settings._modal_dict()` opens `modal.Dict.from_name("3dclash-settings", create_if_missing=True)` whenever
 `MODAL_TASK_ID` is set (Modal sets it in its containers), so the deploy script does not create it: first use does. The
 settings for everyone live under the key `settings`; they are read once per process (`settings.current`) and written on
 `PUT /api/settings`. So a value written to the Dict from outside the app (the Modal SDK, as on Nov 2) is read only by
@@ -168,7 +168,7 @@ flowchart TD
   tool --> copy
   copy --> build["cd web, npm ci, npm run build"]
   build --> secretQ{"Secret holds every key it should?"}
-  secretQ -->|"no, or a key changed"| secret["modal secret create sightline-meta, all keys, --force, no echo"]
+  secretQ -->|"no, or a key changed"| secret["modal secret create 3dclash-ai, all keys, --force, no echo"]
   secretQ -->|"yes"| deploy["modal deploy deploy/modal_app.py"]
   secret --> deploy
   deploy --> check["Open the URL, open Northbank, propose once"]
@@ -196,7 +196,7 @@ flowchart TD
 4. **The secret, once** (and again whenever a key changes):
 
    ```bash
-   modal secret create sightline-meta META_API_KEY="$META_API_KEY" TRIAGE_API_KEY="$BASETEN_API_KEY" --force   # no echo
+   modal secret create 3dclash-ai META_API_KEY="$META_API_KEY" TRIAGE_API_KEY="$BASETEN_API_KEY" --force   # no echo
    ```
 
    The values come from the shell's environment; never type, print or paste them. `--force` overwrites the existing

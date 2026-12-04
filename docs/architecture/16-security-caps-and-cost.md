@@ -20,7 +20,7 @@ memory, disk and time any one request can take. Environment variables are listed
   `MODAL_TOKEN_ID` / `MODAL_TOKEN_SECRET` (read by the CLI, not by 3DClash).
 - **Where they live.** The real environment, or `.env` at the repo root, which is gitignored (`.gitignore`) and read
   by `meta_client.load_env` (real variables win; [15](15-requirements-settings-and-config.md)). On Modal they come
-  from the `sightline-meta` secret ([17](17-deployment-and-operations.md)). The checked-in `.env.example` holds names
+  from the `3dclash-ai` secret ([17](17-deployment-and-operations.md)). The checked-in `.env.example` holds names
   only.
 - **The rule** (CLAUDE.md, AGENTS.md): secrets and `.env` contents never enter git, chat or tool output.
 - **Only the server calls Meta.** Every `Authorization` header to a model host is built on the server:
