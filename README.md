@@ -300,6 +300,14 @@ are in [docs/](docs/).
 See [spikes/README.md](spikes/README.md).
 
 
+## Project history
+
+Facts, taken from this repository and its documents:
+
+- This repository was created on 2026-11-16. Its first commit (2026-11-20) imported the 3DClash application, rebranded from an earlier project. The feature docs in `docs/` carry that project's own dates, from Oct 27 to Oct 31, 2026.
+- Built in this repository for Kiroween 2026 (from 2026-12-04, on branch `kiro-power`): the Kiro Power (`powers/3dclash/`), the `.kiro/` setup (steering, spec, agents, hooks, settings), the `apps/` configs, the `template/` map, the MIT licence and `server/tests/test_power_package.py`.
+- The server's AI calls still use the Meta API, and the Python package is still named `clash3d`.
+- Whether the imported application is eligible for Kiroween 2026 is for the organisers to decide.
 ## Licence
 
 The project is released under the [MIT Licence](LICENSE). The application code was carried over from an earlier project. Dependencies keep their own licences: IfcOpenShell (LGPL-3.0), web-ifc (MPL-2.0), three.js (MIT), React (MIT).
