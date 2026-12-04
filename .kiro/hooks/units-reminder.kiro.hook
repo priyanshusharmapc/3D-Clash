@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "name": "Units reminder",
+  "description": "Reminds Kiro that all lengths are in metres",
+  "version": "1",
+  "when": { "type": "promptSubmit" },
+  "then": {
+    "type": "askAgent",
+    "prompt": "If the request involves moves, offsets, gaps or clearances, treat all lengths as metres with Z up, unless the user says otherwise."
+  }
+}

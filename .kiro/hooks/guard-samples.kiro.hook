@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "name": "Guard sample models",
+  "description": "Stops Kiro from writing to the demo model files",
+  "version": "1",
+  "when": { "type": "preToolUse", "toolTypes": ["write"] },
+  "then": {
+    "type": "askAgent",
+    "prompt": "If the file about to be written is under samples/ and is a .ifc or .step file, do not write it. Demo models must stay byte-identical. Otherwise continue."
+  }
+}

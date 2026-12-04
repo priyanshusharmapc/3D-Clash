@@ -1,0 +1,11 @@
+{
+  "enabled": true,
+  "name": "Check power package on save",
+  "description": "Runs the power package test when a power or app file changes",
+  "version": "1",
+  "when": { "type": "fileEdited", "patterns": ["powers/3dclash/**/*", "apps/**/app.json"] },
+  "then": {
+    "type": "runCommand",
+    "command": "uv run --directory server --locked pytest tests/test_power_package.py -q"
+  }
+}
