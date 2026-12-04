@@ -186,7 +186,7 @@ requests. Only the owner can read or change either (`GET` / `PUT /api/settings`,
 | `escalation_effort` | minimal, low, medium, high, null | `META_ESCALATION_EFFORT` (medium) | Muse Wonder's effort for second tries |
 | `built_views` | true, false, null | `CLASH3D_BUILT_VIEWS == "1"` (off) | Whether Show it built is offered and drawn for kept fixes |
 
-- **The store.** In a Modal container (`MODAL_TASK_ID` set) the Modal Dict `sightline-settings`, key `settings`,
+- **The store.** In a Modal container (`MODAL_TASK_ID` set) the Modal Dict `3dclash-settings`, key `settings`,
   which survives restarts and redeploys; otherwise the JSON file `CLASH3D_SETTINGS_FILE` (default
   `server/.clash3d-settings.json`, gitignored). Read once and cached in memory (`settings.current`); a store that
   cannot be read or written is logged and the in-memory value is used, so a setting never fails a request. `PUT`
@@ -248,7 +248,7 @@ with). Details of the model side: [08](08-ai-models-prompts-and-spend.md).
   `CLASH3D_BUILT_CACHE` is its default. Elsewhere an empty string is a value: `CLASH3D_SAMPLE_EXCLUDE=` keeps
   every class, `META_REASONING_EFFORT=` sends no effort, `CLASH3D_OWNER_TOKEN=` means no owner.
 - **Modal** sets the deploy's values in the image (`deploy/modal_app.py`, `.env(...)`) and the keys and owner token
-  from the `sightline-meta` secret ([17](17-deployment-and-operations.md)). `MODAL_TOKEN_ID` / `MODAL_TOKEN_SECRET`
+  from the `3dclash-ai` secret ([17](17-deployment-and-operations.md)). `MODAL_TOKEN_ID` / `MODAL_TOKEN_SECRET`
   are for the Modal CLI only; no code reads them.
 - **Never** print or commit a value. The browser never sees a key ([16](16-security-caps-and-cost.md)).
 

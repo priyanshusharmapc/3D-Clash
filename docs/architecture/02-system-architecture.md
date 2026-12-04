@@ -18,7 +18,7 @@ many things at once, what happens to every request, and which stack it runs on a
 | The visitor's browser | the 3DClash server, same origin | HTTPS: JSON and NDJSON streams under `/api/`, one WebSocket (`/api/voice/live`), the built web app at `/` |
 | The 3DClash server | Meta's API, `https://api.meta.ai/v1` (`META_API_BASE_URL`) | `POST /chat/completions` (plain, streamed, or with `tools`), `POST /responses` (streamed reasoning summaries; Muse Image's `image_generation` tool), `POST /asr/transcribe` (one WAV clip, multipart), `wss://api.meta.ai/v1/asr/realtime` (the live voice relay) |
 | The 3DClash server | Baseten, `https://inference.baseten.co/v1` (`TRIAGE_API_BASE_URL`) | `POST /chat/completions` (streamed for triage) for Muse Spark Open, only when a key is set (`TRIAGE_API_KEY` or `BASETEN_API_KEY`) and the open-weights setting is on |
-| The 3DClash server | Modal | hosting (app `clash3d`, one container), the Secret `sightline-meta` (env vars), the Dict `sightline-settings` (settings for everyone) |
+| The 3DClash server | Modal | hosting (app `clash3d`, one container), the Secret `3dclash-ai` (env vars), the Dict `3dclash-settings` (settings for everyone) |
 | A remote MCP client (Muse Code, Claude, an IDE) | the 3DClash server's `/mcp` | streamable HTTP, stateless, one JSON reply per call, `Authorization: Bearer clash3d_…` (a pairing link token) |
 | A local MCP client | `python -m clash3d.mcp_server` | stdio, a separate process with its own session and no browser |
 
@@ -29,8 +29,8 @@ flowchart LR
   localClient["MCP client, local"]
   subgraph modal["Modal: app clash3d, function web, one container"]
     server["3DClash server: FastAPI app clash3d.app"]
-    secret["Secret sightline-meta"]
-    store["Dict sightline-settings"]
+    secret["Secret 3dclash-ai"]
+    store["Dict 3dclash-settings"]
   end
   localProc["Local process: python -m clash3d.mcp_server"]
   meta["Meta API: api.meta.ai/v1"]
@@ -353,7 +353,7 @@ The full inventory, with limits and lifecycles, is [05](05-domain-model-and-stat
 | Process memory, other modules | triage and title jobs, pattern verdicts, built documents, preview counts, chat sessions, links, cap counters, the requirements registry, the day's spend, host readings, wider-fix proposals (kept on the `Workspace` by `context_planner`) | until the process restarts |
 | Container disk, `tempfile.gettempdir()` | `clash3d-models` (uploads, STEP conversions), `clash3d-reports` (uploaded reports), `clash3d-exports` (written models, exports, PDF copies; an hour), `clash3d-built` (built views, `CLASH3D_BUILT_CACHE`) | until the container goes |
 | The image | `samples/` (models, sample reports, `step-cache`), `web/dist` | until the next deploy |
-| Durable | settings for everyone: the Modal Dict `sightline-settings`, else `server/.clash3d-settings.json` | restarts and redeploys |
+| Durable | settings for everyone: the Modal Dict `3dclash-settings`, else `server/.clash3d-settings.json` | restarts and redeploys |
 | The browser | `localStorage` keys `clash3d.*` (the saved session for resume, owner settings, requirements, reviews, panel choices) | that browser |
 
 ## How the pieces map to docs

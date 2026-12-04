@@ -10,6 +10,8 @@ This file explains five things in simple words:
 
 Nothing here is built yet. Written Nov 15, 2026.
 
+> **Update:** the AI provider is now OpenRouter (free Nemotron 3.5 Super VL, with Gemma 4 for second tries) and the public demo runs on Modal. The AWS Bedrock parts of section 2 and the IAM-role notes no longer apply. The Kiro Power exists in [powers/3dclash/](../powers/3dclash/). See the README for current setup.
+
 ## Words used in this file
 
 | Word | Meaning |

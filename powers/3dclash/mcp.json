@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "3dclash": {
+      "url": "${CLASH3D_MCP_URL}",
+      "headers": {
+        "Authorization": "Bearer ${CLASH3D_MCP_TOKEN}"
+      }
+    }
+  }
+}

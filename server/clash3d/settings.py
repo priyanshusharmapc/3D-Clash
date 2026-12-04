@@ -29,7 +29,7 @@ log = logging.getLogger(__name__)
 
 EFFORTS = ("minimal", "low", "medium", "high")
 ESCALATION = ("off", "button", "auto")
-DICT_NAME = "sightline-settings"
+DICT_NAME = "3dclash-settings"
 KEY = "settings"
 
 

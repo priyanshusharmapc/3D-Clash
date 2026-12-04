@@ -1,7 +1,7 @@
 """The public demo on Modal: one container serves the built web app and the API from one origin.
 
     cd web && npm ci && npm run build && cd ..
-    modal secret create sightline-meta META_API_KEY=...      # once
+    modal secret create 3dclash-ai META_API_KEY=<openrouter key> CLASH3D_OWNER_TOKEN=<24+ chars>   # once
     modal deploy deploy/modal_app.py
 
 The demo models are the *.ifc files in samples/ at deploy time, and the sample clash reports are in samples/reports/
@@ -11,6 +11,7 @@ One container, always: open scenes (and their edits) live in that process's memo
 limits. A second container would answer "Model not loaded" to half the requests. It is kept warm, so a visitor
 after a quiet spell never waits for a fresh one.
 """
+import os
 from pathlib import Path
 
 import modal
@@ -24,33 +25,37 @@ image = (
                  "libgl1")  # OpenCASCADE's Python bindings (STEP models) link libGL and X11
     .uv_sync(str(ROOT / "server"))
     .env({
-        "CLASH3D_PROPOSE_PER_HOUR": "20",    # per visitor; every proposal is a paid Muse Spark call, a plan costs
+        "META_API_BASE_URL": "https://openrouter.ai/api/v1",
+        "META_MODEL": "nvidia/nemotron-3.5-super-vl:free",   # must accept images and tool calls
+        "META_ESCALATION_MODEL": "google/gemma-4-31b-it:free",
+        "META_REASONING_EFFORT": "",         # left out of requests: some hosts reject effort values
+        "META_ESCALATION_EFFORT": "",
+        "CLASH3D_PROPOSE_PER_HOUR": "20",    # per visitor; every proposal is a model call, a plan costs
         "CLASH3D_PROPOSE_PER_DAY": "300",    # one per clash pair; for everyone
         "CLASH3D_TRUST_FORWARDED": "0",      # Modal's edge strips a client's X-Forwarded-For and sets none; the peer is
                                                # the visitor (measured Oct 30; limits.client_id): trust no header
         "CLASH3D_MAX_SCENES": "8",           # open model sets kept in memory
         "CLASH3D_MAX_REPORTS": "8",          # open clash reports (uploads are deleted when dropped)
         "CLASH3D_UPLOAD_MAX_MB": "150",
-        "CLASH3D_ESCALATE_PER_HOUR": "3",    # second tries on Muse Wonder per visitor (each also a proposal); it bills
-        "CLASH3D_ESCALATE_PER_DAY": "30",    # every token, about $0.3-1 a try (docs/escalation.md); for everyone
-        "CLASH3D_WONDER_MAX_USD_DAY": "25",  # what Muse Wonder may cost in a day, all visitors (spend.py)
-        "CLASH3D_BUILT_VIEWS": "0",          # Show it built off unless the owner switches it on (settings.py)
-        "CLASH3D_BUILT_PER_HOUR": "6",       # built views per visitor (Muse Image + Muse Wonder judges, about
-        "CLASH3D_BUILT_PER_DAY": "60",       # $0.14-0.62 each); for everyone
-        "CLASH3D_CHAT_PER_HOUR": "40",       # chat messages per visitor; each is one or more Muse Spark calls
+        "CLASH3D_ESCALATE_PER_HOUR": "3",    # second tries per visitor (each also a proposal)
+        "CLASH3D_ESCALATE_PER_DAY": "30",    # for everyone (docs/escalation.md)
+        "CLASH3D_BUILT_VIEWS": "0",          # Show it built needs Meta-only image endpoints: keep it off
+        "CLASH3D_BUILT_PER_HOUR": "6",       # built views per visitor (unused while Show it built is off)
+        "CLASH3D_BUILT_PER_DAY": "60",       # for everyone
+        "CLASH3D_CHAT_PER_HOUR": "40",       # chat messages per visitor; each is one or more model calls
         "CLASH3D_CHAT_PER_DAY": "1500",
-        "CLASH3D_VOICE_PER_HOUR": "60",      # spoken messages per visitor (Muse Voice Transcribe, $0.18 an audio hour)
+        "CLASH3D_VOICE_PER_HOUR": "60",      # spoken messages per visitor (voice needs a Meta-only endpoint; unavailable on OpenRouter)
         "CLASH3D_VOICE_PER_DAY": "2000",
         "CLASH3D_MODEL_UPLOAD_MAX_MB": "150",   # opens through the page in about two minutes (docs/uploads.md)
         "CLASH3D_SCENE_BUDGET_MB": "300",       # open models' IFC bytes held: two of the biggest, about 2.5 GB
         "CLASH3D_MODEL_UPLOADS_PER_HOUR": "10",  # visitors' own models (IFC or STEP), per visitor; for everyone
         "CLASH3D_MODEL_UPLOADS_PER_DAY": "200",
-        "CLASH3D_PUBLIC_URL": "https://dodzikojo--3dclash-web.us-east.modal.run",   # what MCP clients show as 3DClash's site
+        "CLASH3D_PUBLIC_URL": os.environ.get("CLASH3D_PUBLIC_URL", ""),   # set at deploy time to the site's address; MCP clients show it
         "CLASH3D_LINKS_PER_HOUR": "10",      # agent links (MCP) a visitor can make; for everyone a day
         "CLASH3D_LINKS_PER_DAY": "500",
         "CLASH3D_AGENT_CALLS_PER_HOUR": "600",  # MCP tool calls per link (fixes are also charged as proposals)
-        "CLASH3D_OPEN_WEIGHTS": "0",         # titles and triage on Muse Spark unless the owner switches the open-weights
-                                               # model on (owner settings; kept in the "sightline-settings" Modal Dict)
+        "CLASH3D_OPEN_WEIGHTS": "0",         # titles and triage on the main model unless the owner switches the open-weights
+                                               # model on (owner settings; kept in the "3dclash-settings" Modal Dict)
     })
     .add_local_dir(ROOT / "server" / "clash3d", f"{APP_DIR}/server/clash3d", ignore=["__pycache__"])
     .add_local_dir(ROOT / "web" / "dist", f"{APP_DIR}/web/dist")
@@ -65,7 +70,7 @@ app = modal.App("3dclash")
 
 @app.function(
     image=image,
-    secrets=[modal.Secret.from_name("sightline-meta")],
+    secrets=[modal.Secret.from_name("3dclash-ai")],
     cpu=2,
     memory=4096,
     max_containers=1,
